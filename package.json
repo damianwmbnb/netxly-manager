@@ -1,7 +1,0 @@
-{
-  "name": "netxly-manager",
-  "private": true,
-  "dependencies": {
-    "@vercel/kv": "latest"
-  }
-}
