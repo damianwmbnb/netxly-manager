@@ -104,7 +104,6 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const $=id=>document.getElementById(id);
 const $v=()=>$('view');
 let db;
-let db;
 let ready=false,saveT=null;
 db=db||{n:0,services:[{id:'s1',name:'Netflix',max:5,price:16000,cost:30000,color:'#e50914'},{id:'s2',name:'Disney+',max:6,price:12000,cost:24000,color:'#3b82f6'}],clients:[],accounts:[],sales:[]};
 db.services.forEach(s=>{if(s.cost==null)s.cost=0});
