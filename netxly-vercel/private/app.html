@@ -221,7 +221,7 @@ function cli(){
   ${db.clients.map(c=>{const n=cliProfiles(c.id),e=cliExp(c.id);
     const st=!e?pill('off','Sin perfiles'):daysLeft(e)<0?pill('bad','Vencido · '+e):daysLeft(e)<=3?pill('warn',e+' · '+daysLeft(e)+'d'):pill('ok',e);
     return `<tr><td><div class="cell">${avatar(c.name)}<b>${esc(c.name)}</b></div></td><td class="mut">${esc(c.code)}</td><td>${esc(c.phone)}</td><td>${pill(n?'info':'off',n)}</td><td>${st}</td>
-    <td style="text-align:right"><button class="btn sm del" onclick="delCli('${c.id}')">Eliminar</button></td></tr>`}).join('')}</table></div>`
+    <td style="text-align:right;white-space:nowrap"><button class="btn sm" onclick="ficha('${c.id}')">Ver</button> <button class="btn sm" onclick="waMsg('${c.id}')">WhatsApp</button> <button class="btn sm del" onclick="delCli('${c.id}')">Eliminar</button></td></tr>`}).join('')}</table></div>`
   :`<div class="empty">Aún no tienes clientes. Crea el primero con "+ Nuevo cliente".</div>`;
 }
 
@@ -434,7 +434,7 @@ function cob(){
   ${rows.length?`<div class="wrapt"><table><tr><th>Cliente</th><th>Servicio</th><th>Perfil</th><th>Vence</th><th>Monto</th><th></th></tr>
   ${rows.map(r=>`<tr><td><div class="cell">${avatar(r.c?r.c.name:'?')}<div><b>${esc(r.c?r.c.name:'?')}</b><div class="mut">${esc(r.c?r.c.phone:'')}</div></div></div></td>
     <td>${esc(r.s?r.s.name:'')}</td><td>P${r.i+1}</td><td>${pill(pStatus(r.p)[1],r.p.expires)}</td><td><b>${money(r.p.price)}</b></td>
-    <td style="text-align:right"><button class="btn sm pri" onclick="togglePaid('${r.a.id}',${r.i})">Cobrado</button></td></tr>`).join('')}</table></div>`
+    <td style="text-align:right"><button class="btn sm" onclick="waCobro('${r.a.id}',${r.i})">WhatsApp</button> <button class="btn sm pri" onclick="togglePaid('${r.a.id}',${r.i})">Cobrado</button></td></tr>`).join('')}</table></div>`
   :`<div class="empty">Nada pendiente de cobro</div>`}`;
 }
 
@@ -450,6 +450,37 @@ function resetAll(){
   if(w!=='LIMPIAR')return;
   db.accounts=[];db.sales=[];db.combos=[];
   render();
+}
+const waLink=(phone,msg)=>`https://wa.me/${String(phone||'').replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`;
+function waMsg(cid){
+  const c=cliOf(cid);if(!c)return;
+  const rows=[];db.accounts.forEach(a=>a.profiles.forEach((p,i)=>{if(p.cid===cid)rows.push({a,p,i})}));
+  if(!rows.length){alert('Este cliente no tiene perfiles');return}
+  const lines=rows.map(({a,p,i})=>{const s=svcOf(a.sid);return `- ${s?s.name:'Servicio'} (P${i+1}): vence ${p.expires}, ${p.paid?'pagado':'pendiente '+money(p.price)}`}).join('\n');
+  const pend=rows.filter(r=>!r.p.paid).reduce((t,r)=>t+(r.p.price||0),0);
+  const msg=`Hola ${c.name}, te escribimos de Netxly.\n${lines}\n${pend?'Saldo pendiente: '+money(pend)+'.':'Todo al día, gracias.'}`;
+  window.open(waLink(c.phone,msg),'_blank');
+}
+function waCobro(aid,i){
+  const a=db.accounts.find(x=>x.id===aid),p=a.profiles[i],c=cliOf(p.cid),s=svcOf(a.sid);
+  if(!c)return;
+  const msg=`Hola ${c.name}, te recordamos que tu perfil de ${s?s.name:'servicio'} (P${i+1}) vence el ${p.expires}. Monto a renovar: ${money(p.price)}. Gracias.`;
+  window.open(waLink(c.phone,msg),'_blank');
+}
+function ficha(cid){
+  const c=cliOf(cid);if(!c)return;
+  const rows=[];db.accounts.forEach(a=>a.profiles.forEach((p,i)=>{if(p.cid===cid)rows.push({p,i,s:svcOf(a.sid)})}));
+  const hist=db.sales.filter(x=>x.cid===cid).slice().reverse();
+  const total=hist.reduce((t,x)=>t+x.amount,0);
+  const pend=rows.filter(r=>!r.p.paid).reduce((t,r)=>t+(r.p.price||0),0);
+  $('form').innerHTML=`<h3>${esc(c.name)}</h3><div class="mut">${esc(c.code)} · ${esc(c.phone)}</div>
+  <div class="kv2" style="margin:14px 0"><div><div class="mut">Total comprado</div><b>${money(total)}</b></div><div><div class="mut">Por pagar</div><b style="color:${pend?'#fcd34d':'#6ee7b7'}">${money(pend)}</b></div></div>
+  <div class="ct" style="margin-bottom:6px">Perfiles</div>
+  ${rows.length?rows.map(({p,i,s})=>`<div class="list-i"><div class="grow"><b>${esc(s?s.name:'?')}</b> <span class="mut">P${i+1}</span><div class="mut">Vence ${p.expires} · ${money(p.price)}</div></div>${pill(pStatus(p)[1],pStatus(p)[2])}</div>`).join(''):'<div class="mut">Sin perfiles</div>'}
+  <div class="ct" style="margin:16px 0 6px">Historial</div>
+  <div style="max-height:220px;overflow:auto">${hist.length?hist.map(x=>`<div class="list-i"><div class="grow"><b>${esc((svcOf(x.sid)||{}).name||'—')}</b><div class="mut">${x.date} · ${x.type}</div></div><b>${money(x.amount)}</b></div>`).join(''):'<div class="mut">Sin movimientos</div>'}</div>
+  <div class="row"><button class="btn" type="button" onclick="close_()">Cerrar</button><button class="btn pri" type="button" onclick="close_();waMsg('${cid}')">Enviar WhatsApp</button></div>`;
+  $('dlg').showModal();
 }
 fetch('/api/data').then(r=>{if(r.status===401){location.href='/login.html';return null}return r.json()}).then(d=>{if(d&&d.services){db=d;db.combos=db.combos||[];db.services.forEach(s=>{if(s.cost==null)s.cost=0})}ready=true;render()}).catch(()=>{render()});
 </script></body></html>
