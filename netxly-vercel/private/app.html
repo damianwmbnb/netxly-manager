@@ -81,12 +81,48 @@ dialog h3{margin:0 0 4px;font-size:18px}
 dialog label{display:block;margin:12px 0 6px;font-size:12px;color:var(--mut);font-weight:500}
 dialog input,dialog select{width:100%}
 .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
-@media(max-width:800px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px}.brand{padding:0 8px 0 0}.sec{display:none}.nav{width:auto;padding:8px 10px}.me{display:none}main{padding:18px}}
+#nav{display:contents}
+@media(max-width:800px){
+ .app{grid-template-columns:1fr}
+ aside{position:sticky;top:0;z-index:20;height:auto;flex-direction:column;align-items:stretch;padding:10px 12px;gap:8px;background:rgba(10,15,28,.96);backdrop-filter:blur(8px);border-right:0;border-bottom:1px solid var(--line)}
+ .brand{padding:0 0 2px}
+ .sec{display:none}
+ #nav{display:flex;overflow-x:auto;gap:6px;width:100%;scrollbar-width:none}
+ #nav::-webkit-scrollbar{display:none}
+ .nav{width:auto;flex:none;white-space:nowrap;padding:8px 12px;font-size:13px}
+ .nav i{display:none}
+ .me{display:none}
+ main{padding:16px 14px 40px}
+ .top{margin-bottom:16px;flex-direction:column;align-items:flex-start}
+ #act{width:100%}
+ #act .btn{width:100%}
+ h2{font-size:20px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .stat{padding:14px}
+ .stat .val{font-size:18px}
+ .stat .ic{width:28px;height:28px;font-size:13px;right:12px;top:12px}
+ .row2{grid-template-columns:1fr}
+ .acc{padding:14px}
+ .acc-h{flex-direction:column}
+ .slots{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+ .slot{height:72px;padding:8px}
+ .bar{flex-direction:column;align-items:stretch}
+ .bar .sel{width:100%}
+ .wrapt table{min-width:620px}
+ td,th{padding:10px 12px}
+ .kv2{grid-template-columns:1fr 1fr}
+ dialog{width:94vw;padding:18px}
+ .row{justify-content:stretch}
+ .row .btn{flex:1}
+}
+@media(max-width:360px){
+ .stats{grid-template-columns:1fr}
+}
 </style></head><body>
 <div class="app">
 <aside>
  <div class="brand"><div class="logo">N</div><div><b>Netxly</b><small>MANAGER</small></div></div>
- <div id="nav" style="display:contents"></div>
+ <div id="nav"></div>
  <div class="me"><div class="av">CU</div><div><b style="font-size:13px">Cuenta Demo</b><div class="mut">Usuario</div></div></div>
 <button class="nav" style="margin-top:8px;color:#f43f5e" onclick="fetch('/api/logout',{method:'POST'}).then(()=>location.href='/login.html')"><i>⎋</i>Cerrar sesión</button></aside>
 <main><div class="top"><div><h2 id="ttl"></h2><div class="sub" id="sub"></div></div><div id="act"></div></div><div id="view"></div></main>
