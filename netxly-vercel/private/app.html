@@ -155,7 +155,7 @@ function go(t){tab=t;render()}
 function render(){
   nav();
   $('ttl').textContent=META[tab][0];$('sub').textContent=META[tab][1];
-  const acts={cmb:`<button class="btn pri" onclick="comboForm()">+ Nuevo combo</button>`,cli:`<button class="btn pri" onclick="newCli()">+ Nuevo cliente</button>`,srv:`<button class="btn pri" onclick="srvForm()">+ Nuevo servicio</button>`,cta:`<button class="btn pri" onclick="accForm()">+ Nueva cuenta</button>`};
+  const acts={mov:`<button class="btn del" onclick="resetAll()">Limpiar datos de prueba</button>`,cmb:`<button class="btn pri" onclick="comboForm()">+ Nuevo combo</button>`,cli:`<button class="btn pri" onclick="newCli()">+ Nuevo cliente</button>`,srv:`<button class="btn pri" onclick="srvForm()">+ Nuevo servicio</button>`,cta:`<button class="btn pri" onclick="accForm()">+ Nueva cuenta</button>`};
   $('act').innerHTML=acts[tab]||'';
   ({dash,cli,srv,cta,cob,mov,cmb})[tab]();
   save();
@@ -444,6 +444,12 @@ function mov(){
   $v().innerHTML=rows.length?`<div class="wrapt"><table><tr><th>Fecha</th><th>Tipo</th><th>Cliente</th><th>Servicio</th><th style="text-align:right">Monto</th></tr>
   ${rows.map(s=>{const c=cliOf(s.cid),sv=svcOf(s.sid);return `<tr><td class="mut">${s.date}</td><td>${pill(s.type==='Venta'?'ok':'info',s.type)}</td><td>${esc(c?c.name:'—')}</td><td>${esc(sv?sv.name:'—')}</td><td style="text-align:right"><b>${money(s.amount)}</b></td></tr>`}).join('')}</table></div>`
   :`<div class="empty">Sin movimientos todavía</div>`;
+}
+function resetAll(){
+  const w=prompt('Esto borra cuentas, perfiles, cobros, ventas y combos.\nClientes y servicios se mantienen.\n\nEscribe LIMPIAR para confirmar:');
+  if(w!=='LIMPIAR')return;
+  db.accounts=[];db.sales=[];db.combos=[];
+  render();
 }
 fetch('/api/data').then(r=>{if(r.status===401){location.href='/login.html';return null}return r.json()}).then(d=>{if(d&&d.services){db=d;db.combos=db.combos||[];db.services.forEach(s=>{if(s.cost==null)s.cost=0})}ready=true;render()}).catch(()=>{render()});
 </script></body></html>
